@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#FFF6E5">
+<meta name="robots" content="noindex, nofollow">
+<title>결제 테스트 (샌드박스) · 데일리스푼</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root {
+    color-scheme: light;
+    --ground: #FFF6E5;
+    --card: #FFFFFF;
+    --fill: #F8EFDD;
+    --fill-2: #FDEFD2;
+    --text: #2B2118;
+    --quiet: #6F6353;
+    --key: #FFC53D;
+    --on-key: #2B2118;
+    --ok: #1F7A4D;
+    --ok-bg: #E3F3E8;
+    --amber: #96460A;
+    --amber-bg: #FDEBC8;
+    --red: #B3261E;
+    --red-bg: #FCE4E1;
+    --shadow-soft: 0 2px 10px rgb(43 33 24 / .10);
+    --radius: 22px;
+    --radius-s: 16px;
+    --font-read: Pretendard, system-ui, -apple-system, sans-serif;
+    --font-display: Jua, Pretendard, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0; background: var(--ground); color: var(--text);
+    font-family: var(--font-read); font-size: 15px; line-height: 1.55;
+    font-variant-numeric: tabular-nums; word-break: keep-all; overflow-wrap: break-word;
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--text); outline-offset: 2px; border-radius: 10px; }
+  a { color: inherit; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; max-width: 760px; margin: 0 auto; }
+  .brand { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; min-height: 44px; }
+  .brand-name { font-family: var(--font-display); font-size: 21px; line-height: 1; }
+  .spoon-mark { width: 26px; height: 26px; flex: 0 0 auto; }
+  .back { font-size: 13.5px; font-weight: 700; color: var(--quiet); text-decoration: none; padding: 8px 10px; border-radius: 999px; }
+  .back:hover { background: var(--fill); }
+  main { max-width: 760px; margin: 0 auto; padding: 8px 16px 64px; }
+  .head h1 { font-family: var(--font-display); font-size: 28px; line-height: 1.25; letter-spacing: -0.01em; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 800; }
+  .badge.test { background: var(--amber-bg); color: var(--amber); }
+  .badge.safe { background: var(--ok-bg); color: var(--ok); }
+  .lead { background: var(--fill-2); border-radius: var(--radius-s); padding: 14px 16px; font-size: 14px; color: var(--text); }
+  .lead strong { font-weight: 800; }
+  .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow-soft); padding: 20px 18px; margin-top: 16px; }
+  .card h2 { font-size: 17px; font-weight: 800; margin-bottom: 4px; }
+  .card .sub { font-size: 13px; color: var(--quiet); margin-bottom: 14px; }
+  .kicker { display: block; font-size: 12px; font-weight: 800; letter-spacing: .02em; color: var(--quiet); margin-bottom: 6px; }
+  .plans { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .plan {
+    text-align: left; display: flex; flex-direction: column; gap: 3px;
+    padding: 14px 14px; min-height: 84px; border-radius: var(--radius-s);
+    border: 2px solid transparent; background: var(--fill);
+  }
+  .plan .name { font-size: 13.5px; font-weight: 700; color: var(--quiet); }
+  .plan .price { font-size: 19px; font-weight: 800; }
+  .plan .price small { font-size: 12.5px; font-weight: 600; color: var(--quiet); }
+  .plan.on { background: var(--fill-2); border-color: var(--key); }
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field.wide { grid-column: 1 / -1; }
+  .field label { font-size: 12.5px; font-weight: 700; color: var(--quiet); }
+  .field input { border: 1.5px solid #E4D8C2; background: #fff; border-radius: 12px; padding: 10px 12px; font-size: 14.5px; min-height: 44px; }
+  .field input:focus { border-color: var(--key); outline: none; box-shadow: 0 0 0 3px rgb(255 197 61 / .35); }
+  .actions { display: grid; gap: 10px; margin-top: 16px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 52px; padding: 0 18px; border: 0; border-radius: 999px;
+    font-size: 15px; font-weight: 800; line-height: 1.25; text-align: center;
+    transition: transform 140ms ease-out, opacity 140ms ease-out;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
+  .btn.primary { background: var(--key); color: var(--on-key); }
+  .btn.solid { background: var(--fill); color: var(--text); }
+  .price-line { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 2px 2px; font-size: 14px; color: var(--quiet); }
+  .price-line b { font-size: 17px; color: var(--text); }
+  .fine { margin-top: 10px; font-size: 12.5px; color: var(--quiet); line-height: 1.6; }
+  .log { margin-top: 16px; }
+  .result {
+    border-radius: var(--radius-s); padding: 14px 15px; background: var(--fill); font-size: 13.5px;
+    overflow-wrap: anywhere;
+  }
+  .result.ok { background: var(--ok-bg); }
+  .result.bad { background: var(--red-bg); color: var(--red); }
+  .result.pending { background: var(--amber-bg); color: var(--amber); }
+  .result .r-title { font-weight: 800; font-size: 14px; margin-bottom: 6px; color: var(--text); }
+  .result.bad .r-title { color: var(--red); }
+  .result.pending .r-title { color: var(--amber); }
+  .kv { display: grid; grid-template-columns: 96px 1fr; gap: 3px 10px; margin-top: 6px; }
+  .kv dt { color: var(--quiet); font-weight: 700; font-size: 12.5px; }
+  .kv dd { margin: 0; font-size: 13px; word-break: break-all; }
+  .events { list-style: none; margin-top: 12px; display: grid; gap: 6px; }
+  .events li { font-size: 12.5px; color: var(--quiet); padding: 9px 12px; border-radius: 12px; background: var(--fill); overflow-wrap: anywhere; }
+  .events li b { color: var(--text); }
+  .events:empty { display: none; }
+  footer { max-width: 760px; margin: 0 auto; padding: 0 16px 40px; font-size: 12px; color: var(--quiet); line-height: 1.7; }
+  footer p + p { margin-top: 4px; }
+  @media (max-width: 480px) {
+    .fields { grid-template-columns: 1fr; }
+    .head h1 { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/" aria-label="데일리스푼 홈으로">
+    <svg class="spoon-mark" viewBox="0 0 32 32" aria-hidden="true">
+      <g transform="rotate(-34 16 16)">
+        <ellipse cx="16" cy="9.2" rx="5.1" ry="6.3" fill="#FFC53D" stroke="#2B2118" stroke-width="2"/>
+        <rect x="13.9" y="14.2" width="4.2" height="14" rx="2.1" fill="#2B2118"/>
+      </g>
+    </svg>
+    <span class="brand-name">데일리스푼</span>
+  </a>
+  <a class="back" href="/">← 데일리스푼 홈</a>
+</header>
+
+<main>
+  <div class="head">
+    <h1>결제 테스트 (샌드박스)</h1>
+    <div class="badges">
+      <span class="badge test" id="modeBadge">테스트 모드 · 실제 청구 없음</span>
+      <span class="badge safe">카드 정보 저장 안 함</span>
+    </div>
+    <p class="lead">
+      데일리스푼 정기결제 연동을 점검하기 위한 <strong>테스트 전용 화면</strong>입니다.
+      실제 돈이 빠져나가지 않으며, 이 페이지는 어떤 정보도 저장·전송하지 않습니다.
+    </p>
+  </div>
+
+  <section class="card" aria-labelledby="setupTitle">
+    <h2 id="setupTitle">테스트 설정</h2>
+    <p class="sub">요금제와 테스트용 가상 정보를 고른 뒤 아래 버튼을 눌러 결제창이 뜨는지 확인합니다.</p>
+
+    <span class="kicker">요금제</span>
+    <div class="plans" role="radiogroup" aria-label="요금제 선택">
+      <button class="plan on" type="button" role="radio" aria-checked="true" data-plan="monthly" data-amount="3900">
+        <span class="name">월간 정기구독</span>
+        <span class="price">3,900원 <small>/ 월</small></span>
+      </button>
+      <button class="plan" type="button" role="radio" aria-checked="false" data-plan="yearly" data-amount="39000">
+        <span class="name">연간 구독</span>
+        <span class="price">39,000원 <small>/ 년</small></span>
+      </button>
+    </div>
+
+    <div class="fields" style="margin-top:16px;">
+      <div class="field">
+        <label for="tName">테스트 이름</label>
+        <input id="tName" type="text" value="테스트보호자" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="tPhone">테스트 연락처</label>
+        <input id="tPhone" type="tel" inputmode="numeric" value="01000000000" autocomplete="off">
+      </div>
+      <div class="field wide">
+        <label for="tEmail">테스트 이메일</label>
+        <input id="tEmail" type="email" value="test@example.com" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="price-line"><span>결제창에 표시될 금액</span><b id="amountLabel">3,900원</b></div>
+
+    <div class="actions" id="actions">
+      <button class="btn primary" type="button" id="btnPay">단건결제 테스트 열기</button>
+      <button class="btn solid" type="button" id="btnSub">정기결제 카드등록 테스트 열기</button>
+    </div>
+    <p class="fine" id="disabledNote" hidden>
+      지금은 테스트 결제를 사용할 수 없습니다. (실결제 전환 시 테스트 페이지가 잠깁니다)
+    </p>
+    <p class="fine">
+      · 단건결제: 결제수단을 고르는 통합 결제창이 열립니다. (샌드박스 승인 후 결과만 표시)<br>
+      · 정기결제 카드등록: 카드 자동결제용 빌링키 발급 창이 열립니다. (금액 청구 없음 · 빌링키 조회·저장은 서버에서 처리)<br>
+      · 실제 개인정보·실제 카드 정보는 입력하지 마세요. 테스트용 가상 정보만 사용합니다.
+    </p>
+  </section>
+
+  <section class="log" aria-live="polite" aria-labelledby="resultTitle">
+    <div class="result" id="result">
+      <div class="r-title" id="resultTitle">아직 실행 전입니다</div>
+      <div id="resultBody">위 버튼을 누르면 여기에 결제창 결과가 표시됩니다.</div>
+    </div>
+    <ul class="events" id="events" aria-label="이벤트 기록"></ul>
+  </section>
+</main>
+
+<footer>
+  <p>이 화면은 내부 점검용 테스트 페이지이며 검색에 노출되지 않습니다. (noindex)</p>
+  <p>운영: 주식회사 어센트웍스 · 대표 양소영 · 사업자등록번호 159-87-03692 · 통신판매업신고번호 제2025-용인수지-2455</p>
+  <p>문의: withagit.biz@gmail.com · 031-548-2962</p>
+</footer>
+
+<script src="https://js.bootpay.co.kr/bootpay-5.5.2.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // --------------------------------------------------------------------------
+  // 공개용 Application ID (프론트 노출 OK). 비밀 키·시크릿 키는 절대 넣지 않는다.
+  // --------------------------------------------------------------------------
+  var APPLICATION_ID = '6b28ef3db5e5fa6de3add995';
+
+  // 실결제(라이브)로 전환하기 전에 이 값을 false 로 바꾸거나 파일을 삭제한다.
+  // (샌드박스/실결제 토글은 관리자 PG 설정에 있으므로, 라이브 전환 시 이 페이지가
+  //  실제 결제창이 되지 않도록 막는 안전장치)
+  var SANDBOX_TEST_ENABLED = true;
+
+  var plan = 'monthly';
+  var amount = 3900;
+  var busy = false;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var resultEl = $('result'), resultTitle = $('resultTitle'), resultBody = $('resultBody'), eventsEl = $('events');
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function fmtWon(n) { return Number(n).toLocaleString('en-US') + '원'; }
+  function nowLabel() {
+    var d = new Date();
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  }
+
+  function addEvent(kind, text) {
+    var li = document.createElement('li');
+    li.innerHTML = '<b>' + esc(nowLabel()) + ' · ' + esc(kind) + '</b> — ' + esc(text);
+    eventsEl.insertBefore(li, eventsEl.firstChild);
+  }
+
+  function setResult(state, title, bodyHtml) {
+    resultEl.className = 'result' + (state ? ' ' + state : '');
+    resultTitle.textContent = title;
+    resultBody.innerHTML = bodyHtml;
+  }
+
+  function setBusy(b) {
+    busy = b;
+    $('btnPay').disabled = b || !SANDBOX_TEST_ENABLED;
+    $('btnSub').disabled = b || !SANDBOX_TEST_ENABLED;
+    $('btnPay').textContent = b ? '결제창 처리 중…' : '단건결제 테스트 열기';
+    $('btnSub').textContent = b ? '결제창 처리 중…' : '정기결제 카드등록 테스트 열기';
+  }
+
+  // 요금제 선택
+  Array.prototype.forEach.call(document.querySelectorAll('.plan'), function (btn) {
+    btn.addEventListener('click', function () {
+      if (busy) return;
+      plan = btn.getAttribute('data-plan');
+      amount = Number(btn.getAttribute('data-amount'));
+      Array.prototype.forEach.call(document.querySelectorAll('.plan'), function (b) {
+        var on = b === btn;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-checked', on ? 'true' : 'false');
+      });
+      $('amountLabel').textContent = fmtWon(amount);
+    });
+  });
+
+  function testUser() {
+    var name = ($('tName').value || '').trim() || '테스트보호자';
+    var phone = ($('tPhone').value || '').replace(/\D/g, '');
+    var email = ($('tEmail').value || '').trim();
+    return { username: name, phone: phone, email: email };
+  }
+
+  function handleResponse(kind, response) {
+    // 정상 응답: { event: 'done' | 'confirm' | 'issued', data: { receipt_id, order_id, price, ... } }
+    var ev = response && response.event ? response.event : 'unknown';
+    var data = (response && response.data) || {};
+    if (ev === 'done' || ev === 'issued') {
+      var rows = [];
+      if (data.receipt_id) rows.push(['영수증 ID', data.receipt_id]);
+      if (data.order_id) rows.push(['주문번호', data.order_id]);
+      if (data.subscription_id) rows.push(['구독번호', data.subscription_id]);
+      if (data.price != null) rows.push(['금액', fmtWon(data.price)]);
+      if (data.pg) rows.push(['결제수단', data.pg + (data.method ? ' · ' + data.method : '')]);
+      if (data.purchased_at) rows.push(['승인시각', data.purchased_at]);
+      if (data.billing_key) rows.push(['빌링키(마스킹)', String(data.billing_key).slice(0, 6) + '…']);
+      var html = '<dl class="kv">' + rows.map(function (r) {
+        return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>';
+      }).join('') + '</dl>' +
+        '<p class="fine" style="margin-top:8px;">샌드박스 결과입니다. 실제 청구·저장은 없었습니다.</p>';
+      setResult('ok', kind + ' — 결제창 응답: ' + ev, html);
+      addEvent(kind, 'response event=' + ev + (data.receipt_id ? ' receipt_id=' + data.receipt_id : ''));
+    } else if (ev === 'confirm') {
+      // 서버 승인(separately_confirmed) 흐름이면 여기서 서버 승인이 필요하다.
+      setResult('pending', kind + ' — 인증 완료(confirm), 아직 승인 전',
+        '<dl class="kv"><dt>영수증 ID</dt><dd>' + esc(data.receipt_id || '') + '</dd>' +
+        '<dt>주문번호</dt><dd>' + esc(data.order_id || '') + '</dd></dl>');
+      addEvent(kind, 'confirm 이벤트 수신 (receipt_id=' + (data.receipt_id || '') + ')');
+    } else {
+      setResult('pending', kind + ' — 응답: ' + ev, '<pre style="white-space:pre-wrap;">' + esc(JSON.stringify(response, null, 2)) + '</pre>');
+      addEvent(kind, 'response event=' + ev);
+    }
+  }
+
+  function handleError(kind, err) {
+    var ev = (err && err.event) || 'error';
+    var msg = (err && (err.message || err.msg)) || (typeof err === 'string' ? err : '결제창이 열리지 않았습니다.');
+    var code = (err && (err.error_code || err.code)) || '';
+    if (ev === 'cancel') {
+      setResult('pending', kind + ' — 사용자가 결제창을 닫았습니다', esc(msg));
+      addEvent(kind, 'cancel — ' + msg);
+    } else {
+      setResult('bad', kind + ' — 열리지 않았습니다 (' + (code || ev) + ')', esc(msg));
+      addEvent(kind, 'error ' + (code ? code + ' ' : '') + msg);
+    }
+  }
+
+  function checkSdk() {
+    if (typeof window.Bootpay === 'undefined' || !window.Bootpay.requestPayment) {
+      setResult('bad', '결제 모듈을 불러오지 못했습니다', '네트워크 상태를 확인한 뒤 새로고침해 주세요.');
+      return false;
+    }
+    return true;
+  }
+
+  // 단건결제 테스트 (통합 결제창 — 관리자에서 켠 샌드박스 결제수단 노출)
+  $('btnPay').addEventListener('click', function () {
+    if (busy || !SANDBOX_TEST_ENABLED) return;
+    if (!checkSdk()) return;
+    setBusy(true);
+    var orderId = 'test_pay_' + Date.now();
+    setResult('pending', '단건결제 결제창 여는 중…', '잠시만 기다려 주세요.');
+    try {
+      window.Bootpay.requestPayment({
+        application_id: APPLICATION_ID,
+        price: amount,
+        order_name: '데일리스푼 테스트 결제 (실제 청구 없음)',
+        order_id: orderId,
+        user: testUser(),
+        extra: {
+          open_type: 'iframe'
+        }
+      }).then(function (response) {
+        handleResponse('단건결제', response);
+      }).catch(function (err) {
+        handleError('단건결제', err);
+      }).finally(function () {
+        setBusy(false);
+      });
+      addEvent('단건결제', 'requestPayment 호출 (order_id=' + orderId + ', price=' + amount + ')');
+    } catch (e) {
+      handleError('단건결제', e);
+      setBusy(false);
+    }
+  });
+
+  // 정기결제 카드등록(빌링키 발급) 테스트 — price 0, 라이트페이 카드자동
+  $('btnSub').addEventListener('click', function () {
+    if (busy || !SANDBOX_TEST_ENABLED) return;
+    if (!checkSdk()) return;
+    setBusy(true);
+    var subId = 'test_sub_' + Date.now();
+    setResult('pending', '정기결제 카드등록 창 여는 중…', '잠시만 기다려 주세요.');
+    try {
+      window.Bootpay.requestSubscription({
+        application_id: APPLICATION_ID,
+        pg: 'lightpay',
+        method: '카드자동',
+        subscription_id: subId,
+        order_name: '데일리스푼 정기결제 카드등록 테스트',
+        price: 0,
+        user: testUser(),
+        extra: {
+          open_type: 'iframe',
+          theme_color: '#FFC53D',
+          theme_text_color: '#2B2118'
+        }
+      }).then(function (response) {
+        handleResponse('정기결제 카드등록', response);
+      }).catch(function (err) {
+        handleError('정기결제 카드등록', err);
+      }).finally(function () {
+        setBusy(false);
+      });
+      addEvent('정기결제 카드등록', 'requestSubscription 호출 (subscription_id=' + subId + ', pg=lightpay, price=0)');
+    } catch (e) {
+      handleError('정기결제 카드등록', e);
+      setBusy(false);
+    }
+  });
+
+  // 안전장치: 실결제 전환 시 테스트 페이지 잠금
+  if (!SANDBOX_TEST_ENABLED) {
+    $('actions').hidden = true;
+    $('disabledNote').hidden = false;
+    $('modeBadge').textContent = '테스트 페이지 사용 중지';
+    setResult('pending', '테스트 결제 페이지가 잠겨 있습니다',
+      '실결제 전환 이후에는 이 화면에서 결제창을 열 수 없습니다.');
+  }
+})();
+</script>
+</body>
+</html>

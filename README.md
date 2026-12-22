@@ -11,6 +11,8 @@
 
 - `index.html` — 데일리스푼 MVP 랜딩(소개·콘텐츠 샘플 미리보기·요금제·FAQ·구독 신청·마이페이지 시안)
 - `preview-1.png` ~ `preview-4.png` — 《굿모닝 똑똑레터》 샘플 1~4면
+- `test-pay.html` — **결제 테스트(샌드박스) 전용 페이지** (`/test-pay.html`). 공개 Application ID만 사용, 실제 청구 없음. 검색 노출 금지(noindex + robots.txt). 메인 화면에서는 링크하지 않음. **실결제 전환 시 파일 삭제(또는 `SANDBOX_TEST_ENABLED=false`) 필요**
+- `robots.txt` — `/test-pay.html` 크롤링 제외
 - `CNAME` — `dailyspoon.kr` 커스텀 도메인 설정
 
 이 페이지는 결제·알림톡 발송 없이 화면을 확인하는 MVP 시안입니다.
